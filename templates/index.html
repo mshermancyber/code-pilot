@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Code Pilot — API Gateway Manager</title>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/assets/code-pilot-logo.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/code-pilot-logo-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/code-pilot-logo-16.png">
+    <link rel="shortcut icon" href="/assets/code-pilot-logo-32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/assets/code-pilot-logo-180.png">
+    <meta name="theme-color" content="#080c18">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <img src="/assets/code-pilot-logo.svg" alt="Code Pilot" class="header-logo" width="32" height="32">
+            <h1>Code Pilot</h1>
+            <span class="subtitle">API Gateway Configuration Manager</span>
+        </div>
+        <div class="header-right">
+            <div id="active-badge" class="badge badge-inactive">No Active Config</div>
+        </div>
+    </header>
+
+    <main>
+        <aside id="sidebar">
+            <div class="sidebar-header">
+                <h2>Saved Configs</h2>
+                <button class="btn btn-sm btn-primary" onclick="newConfig()">+ New</button>
+            </div>
+            <div id="config-list" class="config-list"></div>
+            <div class="sidebar-footer">
+                <button class="btn btn-sm btn-ghost" onclick="deactivateAll()">Deactivate All</button>
+            </div>
+        </aside>
+
+        <section id="editor">
+            <div id="editor-placeholder" class="placeholder">
+                <div class="placeholder-icon">&#9881;</div>
+                <p>Select a configuration or create a new one</p>
+            </div>
+
+            <form id="config-form" class="config-form hidden" onsubmit="return saveConfig(event)">
+                <input type="hidden" id="config-id" value="">
+
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="config-name">Configuration Name</label>
+                        <input type="text" id="config-name" placeholder="My OpenAI Config" required>
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="provider-select">Provider</label>
+                        <select id="provider-select" onchange="onProviderChange()">
+                            <option value="">— Select Provider —</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group flex-2">
+                        <label for="base-url">Base URL</label>
+                        <input type="url" id="base-url" placeholder="https://api.openai.com/v1" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group flex-2">
+                        <label for="api-key">API Key</label>
+                        <div class="input-group">
+                            <input type="password" id="api-key" placeholder="sk-..." autocomplete="off">
+                            <button type="button" class="btn btn-icon" onclick="toggleKeyVisibility()" title="Show/Hide">
+                                <span id="eye-icon">&#128065;</span>
+                            </button>
+                        </div>
+                        <span class="hint" id="key-hint"></span>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group flex-1">
+                        <label for="model-select">Model</label>
+                        <select id="model-select">
+                            <option value="">— Select Model —</option>
+                        </select>
+                    </div>
+                    <div class="form-group flex-1">
+                        <label for="custom-model">Custom Model (override)</label>
+                        <input type="text" id="custom-model" placeholder="Leave blank to use dropdown">
+                    </div>
+                </div>
+
+                <details class="extra-env-section">
+                    <summary>Additional Environment Variables</summary>
+                    <div id="extra-env-list" class="env-pairs"></div>
+                    <button type="button" class="btn btn-sm btn-ghost" onclick="addEnvRow()">+ Add Variable</button>
+                </details>
+
+                <div id="provider-notes" class="provider-notes hidden"></div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary" id="save-btn">Save Configuration</button>
+                    <button type="button" class="btn btn-success" id="activate-btn" onclick="activateConfig()" style="display:none">
+                        Activate
+                    </button>
+                    <button type="button" class="btn btn-danger" id="delete-btn" onclick="deleteConfig()" style="display:none">
+                        Delete
+                    </button>
+                    <button type="button" class="btn btn-ghost" onclick="cancelEdit()">Cancel</button>
+                </div>
+            </form>
+        </section>
+
+        <aside id="status-panel">
+            <h3>Current settings.json</h3>
+            <pre id="settings-preview" class="code-block">Loading...</pre>
+            <h3>Security</h3>
+            <ul class="security-info">
+                <li>API keys encrypted at rest (Fernet/AES)</li>
+                <li>Encryption key in <code>~/.code-pilot-key</code> (mode 600)</li>
+                <li>Keys decrypted only when written to settings.json</li>
+                <li>SQLite DB stored locally in app directory</li>
+            </ul>
+        </aside>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>

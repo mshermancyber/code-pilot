@@ -1,0 +1,29 @@
+services:
+  code-pilot:
+    build: .
+    container_name: code-pilot
+    volumes:
+      - code-pilot-data:/app/data
+      - ${HOME}/.claude/settings.json:/root/.claude/settings.json
+      - ${HOME}/.code-pilot-key:/root/.code-pilot-key
+      - ${HOME}/.code-pilot-salt:/root/.code-pilot-salt
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    container_name: code-pilot-nginx
+    ports:
+      - "127.0.0.1:443:443"
+      - "127.0.0.1:80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/entrypoint.sh:/entrypoint.sh:ro
+      - code-pilot-certs:/etc/nginx/certs
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+    depends_on:
+      - code-pilot
+    restart: unless-stopped
+
+volumes:
+  code-pilot-data:
+  code-pilot-certs:
